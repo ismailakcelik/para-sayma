@@ -499,7 +499,7 @@
 <script>
 (() => {
   "use strict";
-  const STORAGE_KEY = "turk-paralari:settings:v3";
+  const STORAGE_KEY = "turk-paralari:settings:v4";
   const MONEY_IMAGES = {
     b200: "./assets/money/200tl.png", b100: "./assets/money/100tl.png", b50: "./assets/money/50tl.png",
     b20: "./assets/money/20tl.png", b10: "./assets/money/10tl.png", b5: "./assets/money/5tl.png",
@@ -534,7 +534,7 @@
   const $ = id => document.getElementById(id);
 
   function loadSettings() {
-    const base = { labels: true, useImages: false, trayTotal: false, kurus: true, coin5: true, sound: true };
+    const base = { labels: true, useImages: true, trayTotal: false, kurus: true, coin5: true, sound: true };
     try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { const p = JSON.parse(raw); for (const k of Object.keys(base)) if (typeof p[k] === "boolean") base[k] = p[k]; } } catch {}
     return base;
   }
