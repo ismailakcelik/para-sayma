@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Para Üstü ve Para Sayma — Türk Paraları</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #103142;
+    --navy-dark: #0b222e;
+    --navy-soft: #e8eef2;
+    --red: #be1722;
+    --red-dark: #9c121b;
+    --red-soft: #fce8ea;
+    --ok: #15803d;
+    --ok-soft: #dcfce7;
+    --white: #ffffff;
+    --bg: #f4f7f9;
+    --surface: #ffffff;
+    --border: #d5dee5;
+    --muted: #526976;
+    --shadow: 0 10px 28px rgba(16, 49, 66, 0.10);
+    --font-body: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-head: "Montserrat", "Poppins", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: var(--font-body);
+    color: var(--navy);
+    background: var(--bg);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button, input, select {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  .app {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 24px;
+  }
+
+  /* ==================== ÜST ÇUBUK ==================== */
+  .topbar {
+    background: var(--navy);
+    color: var(--white);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    box-shadow: 0 3px 12px rgba(16, 49, 66, 0.22);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-mark {
+    width: 40px; height: 40px; border-radius: 12px; background: var(--red); color: var(--white);
+    display: grid; place-items: center; font-family: var(--font-head); font-size: 22px; font-weight: 800; flex-shrink: 0;
+  }
+  .brand h1 { margin: 0; font-family: var(--font-head); font-weight: 800; font-size: clamp(15px, 2.2vw, 20px); line-height: 1.1; white-space: nowrap; }
+  .brand small { display: block; font-size: 11px; color: rgba(255,255,255,0.8); font-weight: 500; white-space: nowrap; }
+
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tbtn {
+    border: 1.5px solid rgba(255,255,255,0.24); background: rgba(255,255,255,0.08); color: var(--white);
+    border-radius: 10px; padding: 6px 10px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  }
+  .tbtn:hover { background: rgba(255,255,255,0.18); }
+
+  .score-strip {
+    display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2); border-radius: 999px; padding: 4px 12px;
+    font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .score-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+
+  /* ==================== ANA İÇERİK ==================== */
+  .main {
+    width: 100%; max-width: 1120px; margin: 0 auto; padding: 14px 14px 10px;
+    flex: 1; display: flex; flex-direction: column; gap: 12px;
+  }
+
+  .control-bar {
+    background: var(--white); border: 1.5px solid var(--border); border-radius: 16px;
+    padding: 8px 12px; display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; box-shadow: 0 4px 14px rgba(16,49,66,0.06);
+  }
+  .seg { display: inline-flex; background: var(--navy-soft); border-radius: 12px; padding: 3px; gap: 3px; flex-wrap: wrap; }
+  .seg button {
+    border: none; background: transparent; color: var(--navy); font-size: 13px; font-weight: 700;
+    padding: 7px 13px; border-radius: 9px; cursor: pointer; white-space: nowrap;
+  }
+  .seg button.active { background: var(--navy); color: var(--white); }
+  .seg.lvl button.active { background: var(--red); }
+
+  .stage-card {
+    background: var(--white); border: 1.5px solid var(--border); border-radius: 20px;
+    padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 14px;
+  }
+
+  .prompt-head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap; border-bottom: 1.5px solid #e7edf2; padding-bottom: 10px;
+  }
+  .prompt-title { margin: 0; font-family: var(--font-head); font-size: clamp(19px, 2.7vw, 24px); font-weight: 800; color: var(--navy); line-height: 1.2; }
+  .prompt-sub { margin: 3px 0 0; font-size: 13px; color: var(--muted); font-weight: 500; }
+  .q-badge { background: var(--navy-soft); color: var(--navy); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+  .custom-bar {
+    display: none; align-items: flex-end; justify-content: center; gap: 10px; flex-wrap: wrap;
+    background: var(--navy-soft); border: 1.5px solid var(--border); border-radius: 14px; padding: 10px 14px;
+  }
+  .custom-bar.open { display: flex; }
+  .custom-field { display: flex; flex-direction: column; gap: 3px; }
+  .custom-field label { font-size: 11px; font-weight: 700; color: var(--navy); }
+  .custom-field input {
+    width: 145px; border: 1.5px solid var(--border); border-radius: 10px; padding: 7px 10px;
+    font-size: 13.5px; font-weight: 700; background: var(--white); color: var(--navy); outline: none;
+  }
+  .custom-err { width: 100%; text-align: center; font-size: 12px; font-weight: 700; color: var(--red); display: none; }
+  .custom-err.open { display: block; }
+
+  .shop-panel {
+    display: none; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
+    background: #f8fafc; border: 1.5px solid var(--border); border-radius: 16px; padding: 12px;
+  }
+  .shop-panel.open { display: flex; }
+  .item-card, .paid-card {
+    display: flex; align-items: center; gap: 10px; border-radius: 14px; padding: 8px 14px;
+    border: 1.5px solid var(--border); background: var(--white);
+  }
+  .paid-card { background: var(--navy-soft); border-color: rgba(16,49,66,0.22); }
+  .item-emoji { font-size: 30px; line-height: 1; }
+  .item-meta small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+  .item-meta strong { display: block; font-family: var(--font-head); font-size: 19px; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; }
+  .paid-card .item-meta strong { color: var(--red); }
+  .shop-arrow { font-size: 20px; color: var(--muted); font-weight: 700; }
+
+  /* ==================== MASADAKİ PARALAR (SOL: PARALAR, SAĞ: DOĞRULAMA) ==================== */
+  .table-zone {
+    background: radial-gradient(rgba(16,49,66,0.08) 1px, transparent 1px) 0 0 / 20px 20px, #fafcfd;
+    border: 2px dashed rgba(16,49,66,0.24); border-radius: 18px; min-height: 155px; padding: 14px 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .table-main {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .table-side {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    justify-content: center;
+    padding-left: 14px;
+    border-left: 1.5px solid rgba(16,49,66,0.14);
+    min-height: 92px;
+  }
+
+  .table-side-empty {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+    text-align: center;
+    opacity: 0.78;
+  }
+
+  .table-label-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .table-label { font-family: var(--font-head); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .tray-total-pill {
+    font-family: var(--font-head); font-size: 13.5px; font-weight: 800; color: var(--navy);
+    background: var(--white); border: 1.5px solid var(--navy); border-radius: 999px; padding: 2px 12px;
+  }
+  .money-pile { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; min-height: 96px; }
+  .money-piece {
+    position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 4px;
+    background: transparent; border: none; padding: 2px; cursor: default; transition: transform 0.14s ease;
+  }
+  .money-piece.clickable { cursor: pointer; }
+  .money-piece.clickable:hover { transform: translateY(-3px) scale(1.04); }
+  .money-piece svg, .money-piece img { display: block; filter: drop-shadow(0 3px 5px rgba(16,49,66,0.18)); }
+  .piece-tag {
+    font-family: var(--font-head); font-size: 10.5px; font-weight: 800; color: var(--navy);
+    background: rgba(255,255,255,0.96); border: 1px solid var(--border); border-radius: 999px; padding: 1px 7px;
+  }
+  .hide-labels .piece-tag { display: none; }
+  .pile-empty { font-size: 13.5px; color: var(--muted); font-weight: 500; text-align: center; padding: 16px 8px; }
+
+  /* ==================== CÜZDAN / KASA + YANINDAKİ TUŞLAR ==================== */
+  .drawer-wrap {
+    display: none;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    background: var(--navy-soft);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 12px 14px;
+  }
+  .drawer-wrap.open { display: grid; }
+
+  .drawer-coins-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .drawer-section-title {
+    font-family: var(--font-head); font-size: 11px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--navy); opacity: 0.85; margin: 0 0 4px;
+  }
+  .drawer-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+
+  .drawer-btn {
+    position: relative; border: 1.5px solid var(--border); background: var(--white); border-radius: 12px;
+    padding: 6px 8px 5px; display: inline-flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer; min-width: 58px; transition: transform 0.1s ease, border-color 0.14s ease;
+  }
+  .drawer-btn:hover { border-color: var(--navy); transform: translateY(-2px); }
+  .drawer-btn-lbl { font-family: var(--font-head); font-size: 10.5px; font-weight: 800; color: var(--navy); white-space: nowrap; }
+  .drawer-badge {
+    position: absolute; top: -6px; right: -6px; background: var(--red); color: var(--white);
+    font-family: var(--font-head); font-size: 10px; font-weight: 800; min-width: 19px; height: 19px;
+    padding: 0 4px; border-radius: 999px; display: grid; place-items: center;
+  }
+
+  .drawer-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 162px;
+    padding-left: 12px;
+    border-left: 1.5px solid rgba(16,49,66,0.16);
+  }
+
+  .answer-bar { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .input-group { display: inline-flex; align-items: center; border: 2px solid var(--navy); border-radius: 14px; background: var(--white); overflow: hidden; }
+  .currency-sym { background: var(--navy-soft); color: var(--navy); font-family: var(--font-head); font-size: 20px; font-weight: 800; padding: 10px 14px; border-right: 1.5px solid var(--border); }
+  .ans-input { width: 170px; border: none; outline: none; padding: 10px 14px; font-family: var(--font-head); font-size: 22px; font-weight: 800; color: var(--navy); text-align: center; background: transparent; }
+
+  .btn {
+    border: 1.5px solid var(--border); background: var(--white); color: var(--navy); border-radius: 12px;
+    padding: 10px 14px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--navy); background: var(--navy-soft); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-navy { background: var(--navy); border-color: var(--navy); color: var(--white); }
+  .btn-navy:hover:not(:disabled) { background: var(--navy-dark); }
+  .btn-red { background: var(--red); border-color: var(--red); color: var(--white); }
+  .btn-red:hover:not(:disabled) { background: var(--red-dark); }
+
+  .hint-box { display: none; background: #fffbeb; border: 1.5px solid #fcd34d; color: #78350f; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; font-weight: 600; text-align: center; line-height: 1.4; }
+  .hint-box.open { display: block; }
+  .feedback-box { display: none; border-radius: 12px; padding: 11px 12px; font-size: 13.5px; font-weight: 700; text-align: center; line-height: 1.42; }
+  .feedback-box.ok { display: block; background: var(--ok-soft); border: 1.5px solid #86efac; color: #14532d; }
+  .feedback-box.bad { display: block; background: var(--red-soft); border: 1.5px solid #fca5a5; color: #7f1d1d; }
+  .feedback-breakdown { display: block; font-size: 12px; font-weight: 600; margin-top: 4px; opacity: 0.9; }
+
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(16,49,66,0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: var(--white); border-radius: 20px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 20px; border-top: 5px solid var(--red); }
+  .modal.wide { max-width: 720px; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .modal-head h2 { margin: 0; font-family: var(--font-head); font-size: 18px; font-weight: 800; color: var(--navy); }
+  .setting-group { padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #e7edf2; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 13.5px; font-weight: 600; color: var(--navy); }
+  .switch { position: relative; width: 42px; height: 24px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background: #cbd5e1; border-radius: 999px; cursor: pointer; transition: 0.2s; }
+  .slider::before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; border-radius: 50%; background: var(--white); transition: 0.2s; }
+  .switch input:checked + .slider { background: var(--navy); }
+  .switch input:checked + .slider::before { transform: translateX(18px); }
+  .report-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+  .stat-card { background: var(--navy-soft); border-radius: 12px; padding: 10px; text-align: center; }
+  .stat-card strong { display: block; font-family: var(--font-head); font-size: 22px; font-weight: 800; color: var(--navy); }
+  .stat-card span { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .report-input { width: 100%; border: 1.5px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 13.5px; font-weight: 600; color: var(--navy); outline: none; }
+  .report-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+  .report-table th, .report-table td { border: 1px solid #d5dee5; padding: 6px 8px; text-align: left; }
+  .report-table th { background: var(--navy); color: var(--white); font-weight: 700; }
+  .badge-ok { color: var(--ok); font-weight: 700; }
+  .badge-bad { color: var(--red); font-weight: 700; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  #printArea { display: none; }
+
+  @page { size: A4 portrait; margin: 12mm; }
+  @media print {
+    html, body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .app, .modal-backdrop { display: none !important; }
+    #printArea { display: block !important; width: 100%; color: #103142; }
+  }
+
+  @media (max-width: 860px) {
+    .table-zone { grid-template-columns: 1fr; }
+    .table-side { padding-left: 0; padding-top: 10px; border-left: none; border-top: 1.5px solid rgba(16,49,66,0.14); min-height: 0; }
+    .drawer-wrap.open { grid-template-columns: 1fr; }
+    .drawer-actions {
+      flex-direction: row; flex-wrap: wrap; min-width: 0;
+      padding-left: 0; padding-top: 10px; border-left: none; border-top: 1.5px solid rgba(16,49,66,0.16);
+    }
+  }
+  @media (max-width: 640px) {
+    .brand small { display: none; }
+    .stage-card { padding: 12px; }
+    .ans-input { width: 135px; font-size: 19px; }
+    .report-stats { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">₺</div>
+      <div>
+        <h1>Para Sayma ve Para Üstü</h1>
+        <small>Türk Lirası ve Kuruş · etkileşimli sınıf uygulaması</small>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <div class="score-strip" title="Doğru / Toplam">
+        <span class="score-dot"></span>
+        <span id="scoreText">0 / 0 doğru</span>
+        <span id="streakText" style="color:#fde047;"></span>
+      </div>
+      <button class="tbtn" id="reportBtn" type="button">Rapor</button>
+      <button class="tbtn" id="fullscreenBtn" type="button" title="Tam ekran">⛶</button>
+      <button class="tbtn" id="settingsBtn" type="button">Ayarlar</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="control-bar">
+      <div class="seg" role="tablist" aria-label="Etkinlik modu">
+        <button type="button" data-mode="count" class="active">Parayı Say</button>
+        <button type="button" data-mode="pay">Tam Öde</button>
+        <button type="button" data-mode="change">Para Üstü Ver</button>
+        <button type="button" data-mode="complete">Paraya Tamamla</button>
+      </div>
+      <div class="seg lvl" role="group" aria-label="Zorluk seviyesi">
+        <button type="button" data-level="1" class="active">Seviye 1</button>
+        <button type="button" data-level="2">Seviye 2</button>
+        <button type="button" data-level="3">Seviye 3</button>
+      </div>
+    </div>
+
+    <section class="stage-card" id="stageCard">
+      <div class="prompt-head">
+        <div>
+          <h2 class="prompt-title" id="promptTitle">Bu para toplam kaç liradır?</h2>
+          <p class="prompt-sub" id="promptSub">Madeni ve kağıt paraları sayıp toplam tutarı yazın.</p>
+        </div>
+        <div class="q-badge" id="qBadge">Soru 1</div>
+      </div>
+
+      <div class="custom-bar" id="customCompleteBar">
+        <div class="custom-field">
+          <label for="customStartInput">Başlangıç Tutarı (ör. 38 kr.)</label>
+          <input type="text" id="customStartInput" placeholder="38 kr." autocomplete="off">
+        </div>
+        <div class="custom-field">
+          <label for="customTargetInput">Hedef Tutar (ör. 1 TL)</label>
+          <input type="text" id="customTargetInput" placeholder="1 TL" autocomplete="off">
+        </div>
+        <button type="button" class="btn btn-navy" id="applyCustomBtn">Soruyu Uygula</button>
+        <div class="custom-err" id="customErr"></div>
+      </div>
+
+      <div class="shop-panel" id="shopPanel">
+        <div class="item-card">
+          <div class="item-emoji" id="itemEmoji">📚</div>
+          <div class="item-meta">
+            <small id="itemName">Hikaye Kitabı</small>
+            <strong id="itemPrice">₺0,00</strong>
+          </div>
+        </div>
+        <div class="shop-arrow" id="shopArrow" style="display:none;">→</div>
+        <div class="paid-card" id="paidCard" style="display:none;">
+          <div class="item-emoji" id="paidEmoji" style="font-size:26px;">💵</div>
+          <div class="item-meta">
+            <small id="paidLabel">Müşterinin Verdiği</small>
+            <strong id="paidAmount">₺0,00</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- MASADAKİ PARALAR: SOLDA PARALAR, SAĞDA DOĞRULAMA -->
+      <div class="table-zone" id="tableZone">
+        <div class="table-main">
+          <div class="table-label-row">
+            <span class="table-label" id="tableLabel">Masadaki Paralar</span>
+            <span class="tray-total-pill" id="trayTotalPill" style="display:none;">Tepsi: ₺0,00</span>
+          </div>
+          <div class="money-pile" id="moneyPile"></div>
+        </div>
+        <div class="table-side" id="tableSide">
+          <div class="table-side-empty" id="sideEmptyMsg">Kontrol sonucu ve ipucu burada görünür.</div>
+          <div class="hint-box" id="hintBox"></div>
+          <div class="feedback-box" id="feedbackBox"></div>
+        </div>
+      </div>
+
+      <!-- KASA + PARALARIN YANINDAKİ TUŞLAR -->
+      <div class="drawer-wrap" id="drawerWrap">
+        <div class="drawer-coins-col">
+          <div>
+            <div class="drawer-section-title">Kağıt Paralar (TL)</div>
+            <div class="drawer-row" id="drawerBills"></div>
+          </div>
+          <div>
+            <div class="drawer-section-title">Madeni Paralar (kr. / TL)</div>
+            <div class="drawer-row" id="drawerCoins"></div>
+          </div>
+        </div>
+        <div class="drawer-actions" id="drawerActionsSlot"></div>
+      </div>
+
+      <!-- Parayı Say modunda sayı girişi ve ortak aksiyon yuvası -->
+      <div class="answer-bar" id="answerBar">
+        <div class="input-group" id="inputGroup">
+          <span class="currency-sym">₺</span>
+          <input type="text" class="ans-input" id="ansInput" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Tutar">
+        </div>
+        <div id="sharedButtons" style="display:contents;">
+          <button type="button" class="btn" id="clearTrayBtn" style="display:none;">Tepsiyi Boşalt</button>
+          <button type="button" class="btn" id="hintBtn">İpucu</button>
+          <button type="button" class="btn" id="sortBtn" title="Paraları büyükten küçüğe sırala">Sırala</button>
+          <button type="button" class="btn btn-red" id="checkBtn">Kontrol Et</button>
+          <button type="button" class="btn btn-navy" id="nextBtn" style="display:none;">Sonraki Soru →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- AYARLAR MODALI -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Ayarlar</h2>
+      <button type="button" class="btn" data-close="settingsModal">Kapat</button>
+    </div>
+    <div class="setting-group">
+      <div class="toggle-row"><span>Paraların altında değer etiketlerini göster</span><label class="switch"><input type="checkbox" id="optLabels" checked><span class="slider"></span></label></div>
+      <div class="toggle-row"><span>Harici para görselleri kullan (yoksa SVG)</span><label class="switch"><input type="checkbox" id="optImages"><span class="slider"></span></label></div>
+      <div class="toggle-row"><span>Tepside anlık toplamı göster</span><label class="switch"><input type="checkbox" id="optTrayTotal"><span class="slider"></span></label></div>
+      <div class="toggle-row"><span>Kuruşları (1, 5, 10, 25, 50 kr.) dahil et</span><label class="switch"><input type="checkbox" id="optKurus" checked><span class="slider"></span></label></div>
+      <div class="toggle-row"><span>5 TL madeni parayı da kullan</span><label class="switch"><input type="checkbox" id="optCoin5" checked><span class="slider"></span></label></div>
+      <div class="toggle-row"><span>Ses efektlerini aç</span><label class="switch"><input type="checkbox" id="optSound" checked><span class="slider"></span></label></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="resetScoreBtn">Skoru Sıfırla</button>
+      <button type="button" class="btn btn-navy" data-close="settingsModal">Tamam</button>
+    </div>
+  </div>
+</div>
+
+<!-- RAPOR MODALI -->
+<div class="modal-backdrop" id="reportModal">
+  <div class="modal wide">
+    <div class="modal-head">
+      <h2>Çalışma Raporu</h2>
+      <button type="button" class="btn" data-close="reportModal">Kapat</button>
+    </div>
+    <label for="studentNameInput" style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Öğrenci Adı Soyadı:</label>
+    <input type="text" class="report-input" id="studentNameInput" placeholder="Örn. Ayşe Yılmaz — 3/A">
+    <div class="report-stats" id="reportStats"></div>
+    <div id="reportTableWrap"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="clearHistoryBtn">Geçmişi Temizle</button>
+      <button type="button" class="btn btn-red" id="printReportBtn">Yazdır / PDF</button>
+    </div>
+  </div>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+(() => {
+  "use strict";
+  const STORAGE_KEY = "turk-paralari:settings:v3";
+  const MONEY_IMAGES = {
+    b200: "./assets/money/200tl.png", b100: "./assets/money/100tl.png", b50: "./assets/money/50tl.png",
+    b20: "./assets/money/20tl.png", b10: "./assets/money/10tl.png", b5: "./assets/money/5tl.png",
+    c500: "./assets/money/5tl-coin.png", c100: "./assets/money/1tl-coin.png", c50: "./assets/money/50kr-coin.png",
+    c25: "./assets/money/25kr-coin.png", c10: "./assets/money/10kr-coin.png", c5: "./assets/money/5kr-coin.png", c1: "./assets/money/1kr-coin.png"
+  };
+
+  const DENOMS = [
+    { id: "b200", kind: "bill", value: 20000, label: "200 TL", short: "200", w: 136, h: 66, c1: "#7b4ec4", c2: "#562d99", accent: "#f3e8ff", ink: "#29134d", stripe: "#d8b4fe" },
+    { id: "b100", kind: "bill", value: 10000, label: "100 TL", short: "100", w: 130, h: 63, c1: "#2579c4", c2: "#16528a", accent: "#e0f2fe", ink: "#0b2e4d", stripe: "#7dd3fc" },
+    { id: "b50",  kind: "bill", value: 5000,  label: "50 TL",  short: "50",  w: 124, h: 60, c1: "#ea7a1c", c2: "#ba5608", accent: "#ffedd5", ink: "#4f2203", stripe: "#fdba74" },
+    { id: "b20",  kind: "bill", value: 2000,  label: "20 TL",  short: "20",  w: 118, h: 57, c1: "#26965d", c2: "#176d41", accent: "#dcfce7", ink: "#0a361f", stripe: "#86efac" },
+    { id: "b10",  kind: "bill", value: 1000,  label: "10 TL",  short: "10",  w: 112, h: 54, c1: "#d43d4a", c2: "#9e202b", accent: "#ffe4e6", ink: "#4d0c12", stripe: "#fda4af" },
+    { id: "b5",   kind: "bill", value: 500,   label: "5 TL",   short: "5",   w: 106, h: 51, c1: "#966549", c2: "#6f4730", accent: "#f5ebe5", ink: "#382012", stripe: "#d6b8a6" },
+    { id: "c500", kind: "coin", value: 500, label: "5 TL",   num: "5",  unit: "TL",  d: 68, style: "bimetal-gold-in",   outer: "#cbd5e1", inner: "#d7a438", rim: "#64748b", notches: 28 },
+    { id: "c100", kind: "coin", value: 100, label: "1 TL",   num: "1",  unit: "TL",  d: 61, style: "bimetal-silver-in", outer: "#d7a438", inner: "#e2e8f0", rim: "#855e12", notches: 24 },
+    { id: "c50",  kind: "coin", value: 50,  label: "50 kr.", num: "50", unit: "kr.", d: 55, style: "bimetal-gold-in",   outer: "#e2e8f0", inner: "#d7a438", rim: "#6b7280", notches: 22 },
+    { id: "c25",  kind: "coin", value: 25,  label: "25 kr.", num: "25", unit: "kr.", d: 48, style: "silver",            outer: "#e2e8f0", inner: "#cbd5e1", rim: "#64748b", notches: 20 },
+    { id: "c10",  kind: "coin", value: 10,  label: "10 kr.", num: "10", unit: "kr.", d: 44, style: "brass",             outer: "#f0cf6b", inner: "#d3a835", rim: "#7c5c10", notches: 18 },
+    { id: "c5",   kind: "coin", value: 5,   label: "5 kr.",  num: "5",  unit: "kr.", d: 39, style: "brass",             outer: "#f2d579", inner: "#cfa436", rim: "#7c5c10", notches: 16 },
+    { id: "c1",   kind: "coin", value: 1,   label: "1 kr.",  num: "1",  unit: "kr.", d: 35, style: "copper",            outer: "#de956b", inner: "#b86b42", rim: "#6e3a1e", notches: 0 }
+  ];
+  const DENOM_MAP = Object.fromEntries(DENOMS.map(d => [d.id, d]));
+  const SHOP_ITEMS = [
+    { name: "Kurşun Kalem", emoji: "✏️" }, { name: "Defter", emoji: "📓" }, { name: "Hikâye Kitabı", emoji: "📚" },
+    { name: "Simit", emoji: "🥯" }, { name: "Elma", emoji: "🍎" }, { name: "Meyve Suyu", emoji: "🧃" },
+    { name: "Boyama Kalemi", emoji: "🖍️" }, { name: "Oyuncak Araba", emoji: "🚗" }, { name: "Suluk", emoji: "🥤" }
+  ];
+
+  let settings = loadSettings(), mode = "count", level = 1, qIndex = 1;
+  let score = { ok: 0, total: 0, streak: 0 }, history = [], current = null, tray = [], answered = false, audioCtx = null;
+  const $ = id => document.getElementById(id);
+
+  function loadSettings() {
+    const base = { labels: true, useImages: false, trayTotal: false, kurus: true, coin5: true, sound: true };
+    try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { const p = JSON.parse(raw); for (const k of Object.keys(base)) if (typeof p[k] === "boolean") base[k] = p[k]; } } catch {}
+    return base;
+  }
+  function saveSettings() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch {} }
+
+  function playTone(kind) {
+    if (!settings.sound) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const beep = (f, t0, dur, type="sine", vol=0.05) => {
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(f, t0);
+        g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0+0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+        osc.connect(g); g.connect(audioCtx.destination); osc.start(t0); osc.stop(t0+dur+0.02);
+      };
+      if (kind === "coin") beep(880, now, 0.06, "triangle");
+      else if (kind === "pop") beep(420, now, 0.05);
+      else if (kind === "ok") { beep(523, now, 0.09); beep(659, now+0.07, 0.09); beep(784, now+0.14, 0.16); }
+      else if (kind === "bad") { beep(260, now, 0.12, "triangle"); beep(200, now+0.09, 0.16, "triangle"); }
+    } catch {}
+  }
+
+  const formatIntTr = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const formatTL = k => { const a = Math.abs(k); return `${k<0?"−":""}₺${formatIntTr(Math.floor(a/100))},${String(a%100).padStart(2,"0")}`; };
+  const formatTLShort = k => { const a = Math.abs(k); if (a<100) return `${a} kr.`; const tl=Math.floor(a/100), kr=a%100; return kr===0?`${formatIntTr(tl)} TL`:`₺${formatIntTr(tl)},${String(kr).padStart(2,"0")}`; };
+  const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+  function parseInputKurus(raw) {
+    let s = raw.trim().toLowerCase().replace(/₺/g,"").replace(/\s+/g,"");
+    if (!s) return null;
+    if (s.endsWith("kr.") || s.endsWith("kr")) { const n = s.replace(/kr\.?$/,""); return /^\d+$/.test(n) ? Number(n) : null; }
+    s = s.replace(/tl$/i,"");
+    if (s.includes(",") && s.includes(".")) s = s.replace(/\./g,"");
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,"");
+    else if (s.includes(".") && !s.includes(",")) s = s.replace(".",",");
+    const m = s.match(/^(\d+)(?:,(\d{1,2}))?$/);
+    if (!m) return null;
+    return Number(m[1])*100 + (m[2] ? Number(m[2].padEnd(2,"0")) : 0);
+  }
+
+  function buildNotchesSVG(r, count, color) {
+    if (!count) return "";
+    let out = "";
+    for (let i=0;i<count;i++){ const a=(i/count)*Math.PI*2; out += `<line x1="${(r+Math.cos(a)*(r-4.4)).toFixed(1)}" y1="${(r+Math.sin(a)*(r-4.4)).toFixed(1)}" x2="${(r+Math.cos(a)*(r-1.5)).toFixed(1)}" y2="${(r+Math.sin(a)*(r-1.5)).toFixed(1)}" stroke="${color}" stroke-width="1.15" opacity="0.65"/>`; }
+    return out;
+  }
+
+  function createMoneySVG(d, scale=1) {
+    if (d.kind === "bill") {
+      const w = Math.round(d.w*scale), h = Math.round(d.h*scale), gid = `bg_${d.id}_${Math.random().toString(36).slice(2,6)}`;
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${d.w} ${d.h}" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${d.c1}"/><stop offset="100%" stop-color="${d.c2}"/></linearGradient></defs><rect x="1" y="1" width="${d.w-2}" height="${d.h-2}" rx="6" fill="url(#${gid})" stroke="rgba(16,49,66,0.52)" stroke-width="1.4"/><rect x="5" y="5" width="${d.w-10}" height="${d.h-10}" rx="3.5" fill="${d.accent}" fill-opacity="0.94"/><rect x="5" y="5" width="24" height="${d.h-10}" rx="2" fill="url(#${gid})" opacity="0.28"/><rect x="${(d.w*0.64).toFixed(1)}" y="5" width="5" height="${d.h-10}" fill="${d.stripe}" opacity="0.55"/><circle cx="${d.w-23}" cy="${d.h/2}" r="${Math.min(18,d.h*0.31).toFixed(1)}" fill="none" stroke="${d.c2}" stroke-width="1.2" stroke-dasharray="2.5 2" opacity="0.45"/><text x="10" y="17" font-family="Montserrat,sans-serif" font-size="10.5" font-weight="800" fill="${d.ink}">${d.short}</text><text x="${d.w-10}" y="17" text-anchor="end" font-family="Montserrat,sans-serif" font-size="10.5" font-weight="800" fill="${d.ink}">${d.short}</text><text x="${d.w*0.46}" y="${d.h/2+6}" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="${d.short.length>=3?17:20}" font-weight="800" fill="${d.c2}">₺${d.short}</text></svg>`;
+    }
+    const dim = Math.round(d.d*scale), r = d.d/2, isBi = d.style.startsWith("bimetal"), fs = d.num.length>=2?r*0.60:r*0.76, ink = d.style==="copper"?"#3b1c0c":"#103142";
+    return `<svg width="${dim}" height="${dim}" viewBox="0 0 ${d.d} ${d.d}" aria-hidden="true"><circle cx="${r}" cy="${r}" r="${r-1.2}" fill="${d.outer}" stroke="${d.rim}" stroke-width="1.7"/>${buildNotchesSVG(r,d.notches,d.rim)}<circle cx="${r}" cy="${r}" r="${(r*(isBi?0.72:0.78)).toFixed(1)}" fill="${d.inner}" stroke="rgba(16,49,66,0.35)" stroke-width="1.1"/><text x="${r}" y="${(r+fs*0.14).toFixed(1)}" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="${fs.toFixed(1)}" font-weight="800" fill="${ink}">${d.num}</text><text x="${r}" y="${(r+fs*0.58).toFixed(1)}" text-anchor="middle" font-family="Poppins,sans-serif" font-size="${(r*0.30).toFixed(1)}" font-weight="700" fill="${ink}">${d.unit}</text></svg>`;
+  }
+
+  function renderMoneyGraphic(d, scale=1) {
+    const fb = createMoneySVG(d, scale), src = settings.useImages ? MONEY_IMAGES[d.id] : "";
+    if (!src) return fb;
+    const w = d.kind==="bill"?Math.round(d.w*scale):Math.round(d.d*scale), h = d.kind==="bill"?Math.round(d.h*scale):w;
+    return `<img src="${escapeHtml(src)}" alt="${escapeHtml(d.label)}" width="${w}" height="${h}" style="object-fit:contain;border-radius:${d.kind==="bill"?"6px":"50%"};display:block;" onerror="this.outerHTML=&quot;${fb.replace(/"/g,"&quot;")}&quot;">`;
+  }
+
+  const allowedDenoms = () => DENOMS.filter(d => (settings.kurus || d.value >= 100) && (settings.coin5 || d.id !== "c500"));
+  const randChoice = a => a[Math.floor(Math.random()*a.length)];
+  const shuffle = a => { const c=a.slice(); for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]];} return c; };
+  const formatBreakdownSummary = ids => ids.slice().sort((a,b)=>DENOM_MAP[b].value-DENOM_MAP[a].value).map(id=>formatTLShort(DENOM_MAP[id].value)).join(" + ");
+
+  function makeBreakdown(amount) {
+    let rem = amount; const list = [];
+    for (const d of allowedDenoms().slice().sort((a,b)=>b.value-a.value)) { while (rem>=d.value){ list.push(d.id); rem-=d.value; } }
+    return list;
+  }
+
+  function updateSidePlaceholder() {
+    const hasHint = $("hintBox").classList.contains("open");
+    const hasFb = $("feedbackBox").classList.contains("ok") || $("feedbackBox").classList.contains("bad");
+    $("sideEmptyMsg").style.display = (hasHint || hasFb) ? "none" : "block";
+  }
+
+  function clearTray() {
+    tray = [];
+    answered = false;
+    $("feedbackBox").className = "feedback-box";
+    $("feedbackBox").innerHTML = "";
+    $("checkBtn").style.display = "inline-flex";
+    $("nextBtn").style.display = "none";
+    updateSidePlaceholder();
+    playTone("pop");
+    renderMoneyPile();
+    renderDrawer();
+  }
+
+  function syncActionButtonsPlacement() {
+    const target = mode === "count" ? $("sharedButtons") : $("drawerActionsSlot");
+    for (const id of ["clearTrayBtn", "hintBtn", "sortBtn", "checkBtn", "nextBtn"]) {
+      const el = $(id);
+      if (el && el.parentElement !== target) target.appendChild(el);
+    }
+  }
+
+  function generateQuestion(customStart=null, customTarget=null) {
+    answered = false; tray = [];
+    $("hintBox").classList.remove("open"); $("feedbackBox").className = "feedback-box"; $("feedbackBox").innerHTML = "";
+    $("customErr").classList.remove("open"); $("ansInput").value = ""; $("ansInput").disabled = false;
+    $("checkBtn").style.display = "inline-flex"; $("nextBtn").style.display = "none";
+    updateSidePlaceholder();
+    const useKurus = settings.kurus, pool = allowedDenoms();
+
+    if (mode === "count") {
+      const maxVal = level===1?2000:level===2?10000:Infinity;
+      const ids = pool.filter(d=>d.value<=maxVal).map(d=>d.id);
+      let pieces = []; for(let i=0;i<(level===1?3:level===2?5:7)+Math.floor(Math.random()*4);i++) pieces.push(randChoice(ids));
+      pieces = level<=2 ? pieces.sort((a,b)=>DENOM_MAP[b].value-DENOM_MAP[a].value) : shuffle(pieces);
+      current = { mode, level, pieces, expected: pieces.reduce((s,id)=>s+DENOM_MAP[id].value,0) };
+    } else if (mode === "pay") {
+      const item = randChoice(SHOP_ITEMS);
+      const tl = level===1?2+Math.floor(Math.random()*18):level===2?15+Math.floor(Math.random()*85):40+Math.floor(Math.random()*340);
+      const kr = useKurus?(level===1?randChoice([0,25,50,75]):Math.floor(Math.random()*99)+1):0;
+      current = { mode, level, pieces:[], expected:tl*100+kr, item };
+    } else if (mode === "complete") {
+      let start, target;
+      if (customStart !== null && customTarget !== null) { start = customStart; target = customTarget; }
+      else if (level===1) { start = useKurus?randChoice([10,20,25,30,38,40,45,50,60,62,75,80]):100*(1+Math.floor(Math.random()*8)); target = useKurus?100:1000; }
+      else { target = randChoice([500,1000,2000,5000]); start = Math.floor(target*(0.2+Math.random()*0.6)/(useKurus?5:100))*(useKurus?5:100); }
+      current = { mode, level, pieces:[], expected:target-start, start, target };
+    } else {
+      const item = randChoice(SHOP_ITEMS);
+      const price = (level===1?2+Math.floor(Math.random()*14):12+Math.floor(Math.random()*75))*100 + (useKurus?randChoice([0,25,50,75]):0);
+      const paid = price<5000?5000:10000;
+      current = { mode, level, pieces:[], expected:paid-price, item, price, paid };
+    }
+    renderQuestion();
+  }
+
+  function renderDrawer() {
+    const counts = {}; for (const id of tray) counts[id] = (counts[id]||0)+1;
+    const makeBtn = d => `<button type="button" class="drawer-btn" data-add-denom="${d.id}">${counts[d.id]?`<span class="drawer-badge">${counts[d.id]}</span>`:""}${renderMoneyGraphic(d,d.kind==="bill"?0.68:0.76)}<span class="drawer-btn-lbl">${d.label}</span></button>`;
+    $("drawerBills").innerHTML = allowedDenoms().filter(d=>d.kind==="bill").map(makeBtn).join("");
+    $("drawerCoins").innerHTML = allowedDenoms().filter(d=>d.kind==="coin").map(makeBtn).join("");
+    $("drawerWrap").querySelectorAll("[data-add-denom]").forEach(b => b.addEventListener("click", () => {
+      if (answered) return; tray.push(b.dataset.addDenom); playTone("coin"); renderMoneyPile(); renderDrawer();
+    }));
+  }
+
+  function renderMoneyPile() {
+    const list = mode==="count"?current.pieces:tray;
+    const total = list.reduce((s,id)=>s+DENOM_MAP[id].value,0);
+    $("trayTotalPill").style.display = (mode!=="count" && settings.trayTotal) ? "inline-flex" : "none";
+    $("trayTotalPill").textContent = `Tepsi: ${formatTL(total)}`;
+    if (!list.length) { $("moneyPile").innerHTML = `<div class="pile-empty">Kasadan paraları seçip buraya ekleyin.</div>`; return; }
+    const canRemove = mode!=="count" && !answered;
+    $("moneyPile").innerHTML = list.map((id,i)=>`<button type="button" class="money-piece${canRemove?" clickable":""}" ${canRemove?`data-rm-idx="${i}"`:"disabled"}>${renderMoneyGraphic(DENOM_MAP[id],1)}<span class="piece-tag">${DENOM_MAP[id].label}</span></button>`).join("");
+    if (canRemove) $("moneyPile").querySelectorAll("[data-rm-idx]").forEach(el => el.addEventListener("click", () => { tray.splice(Number(el.dataset.rmIdx),1); playTone("pop"); renderMoneyPile(); renderDrawer(); }));
+  }
+
+  function renderQuestion() {
+    $("stageCard").classList.toggle("hide-labels", !settings.labels);
+    $("qBadge").textContent = `Soru ${qIndex}`;
+    $("scoreText").textContent = `${score.ok} / ${score.total} doğru`;
+    document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode===mode));
+    document.querySelectorAll("[data-level]").forEach(b => b.classList.toggle("active", Number(b.dataset.level)===level));
+    $("customCompleteBar").classList.toggle("open", mode==="complete");
+    syncActionButtonsPlacement();
+
+    if (mode === "count") {
+      $("promptTitle").textContent = "Bu para toplam kaç liradır?";
+      $("shopPanel").classList.remove("open"); $("drawerWrap").classList.remove("open");
+      $("inputGroup").style.display = "inline-flex"; $("clearTrayBtn").style.display = "none";
+    } else {
+      $("drawerWrap").classList.add("open"); $("shopPanel").classList.add("open");
+      $("inputGroup").style.display = "none"; $("clearTrayBtn").style.display = "inline-flex";
+      if (mode === "pay") {
+        $("promptTitle").textContent = "Tam tutarı ödeyin";
+        $("itemEmoji").textContent = current.item.emoji; $("itemName").textContent = current.item.name; $("itemPrice").textContent = formatTL(current.expected);
+        $("shopArrow").style.display = "none"; $("paidCard").style.display = "none";
+      } else if (mode === "complete") {
+        const sTxt = current.start<100?`${current.start} kr.`:formatTL(current.start), tTxt = current.target===100?"1 TL (100 kr.)":formatTL(current.target);
+        $("promptTitle").textContent = `${sTxt} tutarını ${tTxt} yapın`;
+        $("itemEmoji").textContent = "🪙"; $("itemName").textContent = "Başlangıç"; $("itemPrice").textContent = sTxt;
+        $("shopArrow").style.display = "block"; $("paidCard").style.display = "flex";
+        $("paidEmoji").textContent = "🎯"; $("paidLabel").textContent = "Hedef"; $("paidAmount").textContent = tTxt;
+      } else {
+        $("promptTitle").textContent = "Para üstünü verin";
+        $("itemEmoji").textContent = current.item.emoji; $("itemName").textContent = current.item.name; $("itemPrice").textContent = formatTL(current.price);
+        $("shopArrow").style.display = "block"; $("paidCard").style.display = "flex";
+        $("paidEmoji").textContent = "💵"; $("paidLabel").textContent = "Verilen"; $("paidAmount").textContent = formatTL(current.paid);
+      }
+      renderDrawer();
+    }
+    renderMoneyPile();
+  }
+
+  function checkAnswer() {
+    if (answered) return;
+    const given = mode==="count" ? parseInputKurus($("ansInput").value) : tray.reduce((s,id)=>s+DENOM_MAP[id].value,0);
+    if (given === null || (mode!=="count" && !tray.length)) {
+      $("feedbackBox").className="feedback-box bad";
+      $("feedbackBox").textContent="Önce geçerli bir tutar veya para seçin.";
+      updateSidePlaceholder();
+      return;
+    }
+    const ok = given === current.expected; answered = true; score.total++; if (ok){score.ok++;score.streak++;playTone("ok");}else{score.streak=0;playTone("bad");}
+    history.push({ no:qIndex, mode, level, expected:formatTL(current.expected), given:formatTL(given), ok });
+    const fb = $("feedbackBox");
+    fb.className = `feedback-box ${ok?"ok":"bad"}`;
+    fb.innerHTML = ok ? `Doğru — ${formatTL(current.expected)}<span class="feedback-breakdown">${escapeHtml(formatBreakdownSummary(mode==="count"?current.pieces:tray))}</span>`
+      : `Doğru cevap <strong>${formatTL(current.expected)}</strong> (Verilen: ${formatTL(given)})<span class="feedback-breakdown">${escapeHtml(formatBreakdownSummary(mode==="count"?current.pieces:makeBreakdown(current.expected)))}</span>`;
+    $("checkBtn").style.display = "none"; $("nextBtn").style.display = "inline-flex";
+    updateSidePlaceholder();
+    renderMoneyPile();
+  }
+
+  document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => { mode = b.dataset.mode; generateQuestion(); }));
+  document.querySelectorAll("[data-level]").forEach(b => b.addEventListener("click", () => { level = Number(b.dataset.level); settings.labels = level!==3; saveSettings(); generateQuestion(); }));
+  $("applyCustomBtn").addEventListener("click", () => {
+    const s = parseInputKurus($("customStartInput").value), t = parseInputKurus($("customTargetInput").value);
+    if (s===null || t===null || t<=s) { $("customErr").textContent="Geçerli başlangıç ve hedef tutar girin."; $("customErr").classList.add("open"); return; }
+    mode="complete"; qIndex++; generateQuestion(s,t);
+  });
+  $("clearTrayBtn").addEventListener("click", clearTray);
+  $("sortBtn").addEventListener("click", () => { const a = mode==="count"?current.pieces:tray; a.sort((x,y)=>DENOM_MAP[y].value-DENOM_MAP[x].value); playTone("coin"); renderMoneyPile(); });
+  $("hintBtn").addEventListener("click", () => {
+    $("hintBox").textContent = mode==="complete" ? `Fark: ${formatTLShort(current.expected)} · Örnek: ${formatBreakdownSummary(makeBreakdown(current.expected))}` : `İpucu: ${formatBreakdownSummary(makeBreakdown(current.expected))}`;
+    $("hintBox").classList.add("open");
+    updateSidePlaceholder();
+  });
+  $("checkBtn").addEventListener("click", checkAnswer);
+  $("nextBtn").addEventListener("click", () => { qIndex++; generateQuestion(); });
+  $("settingsBtn").addEventListener("click", () => $("settingsModal").classList.add("open"));
+  $("reportBtn").addEventListener("click", () => {
+    const pct = score.total?Math.round((score.ok/score.total)*100):0;
+    $("reportStats").innerHTML = `<div class="stat-card"><strong>${score.ok}/${score.total}</strong><span>Doğru</span></div><div class="stat-card"><strong>%${pct}</strong><span>Başarı</span></div><div class="stat-card"><strong>${score.streak}</strong><span>Seri</span></div>`;
+    $("reportTableWrap").innerHTML = history.length ? `<table class="report-table"><thead><tr><th>#</th><th>Mod</th><th>Verilen</th><th>Doğru</th><th>Durum</th></tr></thead><tbody>${history.map(h=>`<tr><td>${h.no}</td><td>${h.mode}</td><td>${h.given}</td><td>${h.expected}</td><td class="${h.ok?"badge-ok":"badge-bad"}">${h.ok?"Doğru":"Yanlış"}</td></tr>`).join("")}</tbody></table>` : "";
+    $("reportModal").classList.add("open");
+  });
+  $("printReportBtn").addEventListener("click", () => { $("printArea").innerHTML = `<h2>Çalışma Raporu — ${escapeHtml($("studentNameInput").value||"—")}</h2>` + $("reportTableWrap").innerHTML; window.print(); });
+  $("fullscreenBtn").addEventListener("click", () => { if(!document.fullscreenElement)document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); });
+  document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => $(b.dataset.close).classList.remove("open")));
+  $("optLabels").addEventListener("change", e => { settings.labels=e.target.checked; saveSettings(); $("stageCard").classList.toggle("hide-labels",!settings.labels); });
+  $("optImages").addEventListener("change", e => { settings.useImages=e.target.checked; saveSettings(); renderMoneyPile(); if(mode!=="count")renderDrawer(); });
+  $("optTrayTotal").addEventListener("change", e => { settings.trayTotal=e.target.checked; saveSettings(); renderMoneyPile(); });
+  $("optKurus").addEventListener("change", e => { settings.kurus=e.target.checked; saveSettings(); generateQuestion(); });
+  $("optCoin5").addEventListener("change", e => { settings.coin5=e.target.checked; saveSettings(); generateQuestion(); });
+  $("optSound").addEventListener("change", e => { settings.sound=e.target.checked; saveSettings(); });
+  $("resetScoreBtn").addEventListener("click", () => { score={ok:0,total:0,streak:0}; history=[]; qIndex=1; $("settingsModal").classList.remove("open"); generateQuestion(); });
+  $("clearHistoryBtn").addEventListener("click", () => { history=[]; score={ok:0,total:0,streak:0}; qIndex=1; $("reportModal").classList.remove("open"); generateQuestion(); });
+
+  generateQuestion();
+})();
+</script>
+<script>
+(() => {
+  "use strict";
+  const _a=["011010010111001101101101", "01100001011010010110110001100001", "011010110110001101100101", "011011000110100101101011"],
+    _b=["100100111001011010010100", "100101001001110010011010", "10011110100101101001001110011110", "100101101000110010010010"],
+    _h=1106472806,
+    _i=t=>t.replace(/[01]/g,c=>c==="0"?"1":"0"),
+    _d=a=>a.join("").match(/.{8}/g).map(b=>String.fromCharCode(parseInt(b,2))).join(""),
+    _f=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;},
+    _n=()=>{let t=_d(_a);if(_f(t)===_h)return t;t=_d(_b.map(_i).reverse());return _f(t)===_h?t:"";},
+    _k="w"+Math.random().toString(36).slice(2,8),
+    _s="position:fixed;left:50%;bottom:4px;transform:translateX(-50%);z-index:2147483647;font:700 11px/1 Poppins,Segoe UI,sans-serif;letter-spacing:.5px;color:#fff;mix-blend-mode:difference;opacity:.85;pointer-events:none;user-select:none;display:block;visibility:visible";
+  const _txt=_n();
+  if(!_txt)return;
+  function _m(){
+    let e=document.getElementById(_k);
+    if(!e){e=document.createElement("div");e.id=_k;document.body.appendChild(e);}
+    if(e.textContent!==_txt)e.textContent=_txt;
+    if(e.getAttribute("style")!==_s)e.setAttribute("style",_s);
+  }
+  _m();
+  setInterval(_m,1200);
+  new MutationObserver(_m).observe(document.body,{childList:true,subtree:true,attributes:true,characterData:true});
+})();
+</script>
+</body>
+</html>
